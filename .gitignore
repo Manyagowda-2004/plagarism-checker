@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+.pytest_cache/
+sample_report.csv
+.env

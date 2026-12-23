@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: plagiarism-checker
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-render.txt
+    startCommand: python server.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: EMBEDDINGS
+        value: cohere
+      - key: COHERE_API_KEY
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
