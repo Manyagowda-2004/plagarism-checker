@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semantic Plagiarism Checker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero" id="hero">
+    <div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div>
+    <div class="particles" id="particles" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <span class="pill">AI · Sentence-BERT · Cosine similarity</span>
+      <h1>AI-Based Semantic <span class="shimmer">Plagiarism</span> Checker</h1>
+      <p>Compare two documents using Sentence-BERT and cosine similarity.</p>
+      <button type="button" class="btn light" id="start">Start checking</button>
+    </div>
+    <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,40 C240,90 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z"></path>
+    </svg>
+  </header>
+
+  <main class="container" id="app" hidden>
+    <p class="note"><strong>Similarity is not proof of plagiarism.</strong>
+      Quotations, citations, common phrases and shared subject matter all raise
+      similarity. A person must review each match in context.</p>
+
+    <form id="form" class="card">
+      <h2><span class="step-no">1</span> Upload your documents</h2>
+      <div class="drops">
+        <label class="drop">
+          <input type="file" id="original" class="sr" accept=".docx,.pdf,.txt">
+          <span class="drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg></span>
+          <strong>Original document (.docx, .pdf, .txt)</strong>
+          <span class="hint">Drag &amp; drop here, or click to browse</span>
+        </label>
+        <label class="drop">
+          <input type="file" id="suspect" class="sr" accept=".docx,.pdf,.txt">
+          <span class="drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg></span>
+          <strong>Suspected document (.docx, .pdf, .txt)</strong>
+          <span class="hint">Drag &amp; drop here, or click to browse</span>
+        </label>
+      </div>
+
+      <details class="settings">
+        <summary>Settings (uncalibrated starting values)</summary>
+        <div class="settings-grid">
+          <label>Semantic threshold <output></output>
+            <input type="range" name="semantic_threshold" value="0.60" min="0" max="1" step="0.01"></label>
+          <label>Paraphrase threshold <output></output>
+            <input type="range" name="paraphrase_threshold" value="0.75" min="0" max="1" step="0.01"></label>
+          <label>Near-verbatim word overlap <output></output>
+            <input type="range" name="near_verbatim_overlap" value="0.80" min="0" max="1" step="0.01"></label>
+          <label>Passage threshold <output></output>
+            <input type="range" name="passage_threshold" value="0.70" min="0" max="1" step="0.01"></label>
+          <label>Sentences per passage <output></output>
+            <input type="range" name="passage_size" value="3" min="2" max="6" step="1"></label>
+          <label>Minimum words per sentence <output></output>
+            <input type="range" name="min_words" value="4" min="1" max="10" step="1"></label>
+        </div>
+      </details>
+
+      <div class="actions">
+        <button type="submit" class="btn primary big" id="run" disabled>Compare documents</button>
+        <p id="status" role="status"></p>
+      </div>
+    </form>
+
+    <section id="results" hidden>
+      <h2><span class="step-no">2</span> Comparison results</h2>
+      <div id="metrics" class="metrics"></div>
+      <p class="muted">These describe textual similarity. None is a probability of plagiarism.</p>
+      <div class="card">
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" class="tab active" aria-selected="true" data-tab="summary">Summary</button>
+          <button type="button" role="tab" class="tab" aria-selected="false" data-tab="sentences">Sentence matches</button>
+          <button type="button" role="tab" class="tab" aria-selected="false" data-tab="passages">Similar passages</button>
+        </div>
+        <div class="panel active" id="panel-summary" role="tabpanel">
+          <div id="breakdown"></div>
+          <ul id="warnings"></ul>
+          <div id="downloads" class="downloads"></div>
+        </div>
+        <div class="panel" id="panel-sentences" role="tabpanel">
+          <div class="toolbar">
+            <select id="filter" aria-label="Filter sentences"></select>
+            <input type="search" id="search" placeholder="Search sentences…" aria-label="Search sentences">
+            <select id="sort" aria-label="Sort sentences">
+              <option value="order">Order in suspected document</option>
+              <option value="score">Highest score first</option>
+            </select>
+          </div>
+          <div id="matches"></div>
+        </div>
+        <div class="panel" id="panel-passages" role="tabpanel">
+          <div id="passages"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="loader" id="loader" hidden role="status">
+    <div class="loader-card">
+      <div class="spinner" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h3>Comparing your documents</h3>
+      <p class="muted">The first run also loads the model and can take a while.</p>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
